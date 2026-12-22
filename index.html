@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Advanced Quiz</title>
+  <link rel="stylesheet" href="advanced_quiz_application_style.css">
+  <style>
+    /* ====== style.css content ====== */
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #eef2f7;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .container {
+      background: #ffffff;
+      width: 420px;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+      text-align: center;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 15px;
+      font-size: 15px;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      background: #2563eb;
+      border: none;
+      color: white;
+      font-size: 16px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #1e40af;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #d1d5db;
+      border-radius: 10px;
+      margin-bottom: 15px;
+    }
+
+    #progress {
+      height: 100%;
+      width: 0%;
+      background: #22c55e;
+      border-radius: 10px;
+      transition: width 0.3s ease;
+    }
+
+    #options {
+      margin-top: 15px;
+      text-align: left;
+    }
+
+    .option {
+      padding: 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+
+    .option.correct {
+      background: #dcfce7;
+      border-color: #22c55e;
+    }
+
+    .option.wrong {
+      background: #fee2e2;
+      border-color: #ef4444;
+    }
+
+    #final-score {
+      font-size: 22px;
+      margin-bottom: 10px;
+    }
+
+    #grade {
+      font-size: 18px;
+      color: #2563eb;
+    }
+  </style>
+  <script src="advanced_quiz_application_questions.js"></script>
+  <script src="advanced_quiz_application_script.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+
+<body>
+  <button class="theme-toggle" onclick="toggleTheme()">🌙 ☀️</button>
+  <button class="toggle-sound" onclick="toggleSound()">🔊</button>
+
+  <div class="container">
+    <h1>Quiz Application</h1>
+    <div id="start-screen">
+      <input type="text" id="username" placeholder="Enter your name" />
+      <select id="category">
+        <option value="">Select Category</option>
+        <option value="html">HTML</option>
+        <option value="css">CSS</option>
+        <option value="javascript">JavaScript</option>
+        <option value="general">General IT</option>
+      </select>
+      <select id="level">
+        <option value="">Select Level</option>
+        <option value="easy">Easy</option>
+        <option value="medium">Medium</option>
+        <option value="hard">Hard</option>
+      </select>
+      <button onclick="startQuiz()">Start Quiz</button>
+    </div>
+    <div id="quiz-screen" class="hidden">
+      <div class="top-bar">
+        <span id="progress-text">Question 1 / 10</span>
+        <span id="timer">Time: 15s</span>
+      </div>
+      <div class="progress-bar">
+        <div id="progress"></div>
+      </div>
+      <h2 id="question"></h2>
+      <div id="options"></div>
+    </div>
+    <div id="result-screen" class="hidden">
+      <h2 id="final-score"></h2>
+      <h3 id="grade"></h3>
+      <!-- RESULT CHART -->
+      <canvas id="resultChart" width="300" height="300"></canvas>
+      <button onclick="location.reload()">Restart Quiz</button>
+    </div>
+  </div>
+  <script type="application/json">
+    /* ====== questions.js content ====== */
+    const quizData = {
+      html: { easy: [{ q: "HTML stands for?", options: ["Hyper Text Markup Language", "High Text Machine Language", "Hyperlinks Text Markup", "Home Tool Markup"], answer: 0 }, { q: "Which tag is used for headings?", options: ["<head>", "<h1>", "<title>", "<header>"], answer: 1 }, { q: "Which tag creates a paragraph?", options: ["<p>", "<para>", "<text>", "<pg>"], answer: 0 }], medium: [{ q: "Which attribute specifies link address?", options: ["src", "href", "url", "link"], answer: 1 }, { q: "Which tag is used for forms?", options: ["<form>", "<input>", "<fieldset>", "<submit>"], answer: 0 }, { q: "Which tag is used for images?", options: ["<img>", "<image>", "<pic>", "<src>"], answer: 0 }], hard: [{ q: "Which HTML5 tag is semantic?", options: ["<div>", "<span>", "<section>", "<b>"], answer: 2 }, { q: "Which input type is used for email?", options: ["text", "mail", "email", "input"], answer: 2 }, { q: "Which tag embeds video?", options: ["<media>", "<video>", "<movie>", "<mp4>"], answer: 1 }] }, css: { easy: [{ q: "CSS stands for?", options: ["Cascading Style Sheets", "Color Style Sheets", "Creative Style Sheets", "Computer Style Sheets"], answer: 0 }, { q: "Which property changes text color?", options: ["text-color", "font-color", "color", "background"], answer: 2 }, { q: "Which symbol selects class?", options: ["#", ".", "*", "%"], answer: 1 }], medium: [{ q: "Which property sets background color?", options: ["color", "bgcolor", "background-color", "background"], answer: 2 }, { q: "Which property controls font size?", options: ["font-style", "text-size", "font-size", "size"], answer: 2 }, { q: "Which property aligns text?", options: ["align", "float", "text-align", "position"], answer: 2 }], hard: [{ q: "Which property creates shadow?", options: ["box-shadow", "text-shadow", "filter", "outline"], answer: 0 }, { q: "Which layout uses rows and columns?", options: ["Flexbox", "Grid", "Float", "Position"], answer: 1 }, { q: "Which unit is relative?", options: ["px", "cm", "em", "mm"], answer: 2 }] }, javascript: {
+        easy: [{ q: "Which keyword declares variable?", options: ["var", "int", "string", "num"], answer: 0 }, {
+          q: "Which symbol is used for comments?", options: ["//", "#", "<!--  ,   "*   *"  ,answe :  0 ,  {  :"Which function prints outpu   t?     ,option     :["print()  ,"log(    ,"console.log()  ,"write()"  ,answe :  2}  ,mediu  :  {  :"Which method selects I   D?     ,option     :["getElement()  ,"getElementById(    ,"query()  ,"select()"  ,answe :  1 ,  {  :"Which operator checks equalit   y?     ,option     :["=  ,   "==     ,"!=  ,   "< ="  ,answe :  1 ,  {  :"Which loop repeats cod   e?     ,option     :["if  ,"switch     ,"for  ,"case"  ,answe :  2}  ,har  :  {  :"Which keyword stops lo  ,opt  :["stop  ,"e  ,"break  ,"end"  ,answe :  2 ,  {  :"Which method adds item to arra   y?     ,option     :["add()  ,"append(    ,"push()  ,"insert()"  ,answe :  2 ,  {  :"Which keyword creates function?     ,option     :["function  ,"  ,"fun  ,"method"  ,answe :  0 ]  }  ,genera :  {eas  :  {  :"CPU stands for?     ,opt  :["Central Process Unit  ,"Central Processing U  ,"Control Processing Unit  ,"Computer Processing Unit"  ,answe :  1 ,  {  :"Which device is output devic   e?     ,option     :["Keyboard  ,"Mo  ,"Monitor  ,"Scanner"  ,answe :  2 ,  {  :"Which is input devic   e?     ,option     :["Printer  ,"Spea  ,"Monitor  ,"Keyboard"  ,answe :  3}  ,mediu  :  {  :"Which is system softwar   e?     ,option     :["MS Word  ,"Operating Sys  ,"Browser  ,"Compiler"  ,answe :  1 ,  {  :"Which memory is volatil   e?     ,option     :["ROM  ,"Hard D  ,"RAM  ,"SSD"  ,answe :  2 ,  {  :"Which is not O   S?     ,option     :["Windows  ,"Li  ,"Oracle  ,"Mac"  ,answe :  2}  ,har  :  {  :"Which protocol is used for we   ,opt  :["FTP  ,"S  ,"HTTP  ,"TCP"  ,answe :  2 ,  {  :"Which language is clien    -sid   e?     ,option     :["Java  ,"Pyt  ,"JavaScript  ,"C++"  ,answe :  2 ,  {  :"Which is DBM   S?     ,option     :["MySQL  ,"H  ,"CSS  ,"JS"  ,answe :  0  ]}};
+
+      /* ====== script.js content ====== */
+      let currentQuestionIndex = 0, score = 0, selectedQuestions = [], timer, timeLeft = 15, username = "";
+          function startQuiz() {
+            const nameInput = document.getElementById('username').value.trim(), category = document.getElementById('category').value, level = document.getElementById('level').value; if(!nameInput || !category || !level) { alert('Please enter all fields'); return } username = nameInput, selectedQuestions = getRandomQuestions(category, level, 10);
+        window.totalQuestions = selectedQuestions.length;, document.getElementById('start-screen').classList.add('hidden'), document.getElementById('quiz-screen').classList.remove('hidden'), currentQuestionIndex = 0, score = 0, timeLeft = 15, loadQuestion(), startTimer()
+      } function getRandomQuestions(category, level, count) { const pool = quizData[category][level], shuffled = pool.sort(() => 0.5 - Math.random()); return shuffled.slice(0, count) } function loadQuestion() { clearInterval(timer), timeLeft = 15, startTimer(); const q = selectedQuestions[currentQuestionIndex]; document.getElementById('question').innerText = currentQuestionIndex + 1 + '. ' + q.q, document.getElementById('progress-text').innerText = `Question ${currentQuestionIndex + 1} / ${window.totalQuestions}`, document.getElementById('progress').style.width = (currentQuestionIndex / window.totalQuestions * 100) + '%'; const optionsDiv = document.getElementById('options'); optionsDiv.innerHTML = '', q.options.forEach((option, idx) => { const btn = document.createElement('div'); btn.classList.add('option'), btn.innerText = option, btn.onclick = () => selectAnswer(idx), optionsDiv.appendChild(btn) }) } function selectAnswer(selectedIdx) { clearInterval(timer); const q = selectedQuestions[currentQuestionIndex], optionsDiv = document.getElementById('options');[...optionsDiv.children].forEach((btn, idx) => { idx === q.answer && btn.classList.add('correct'), idx === selectedIdx && idx !== q.answer && btn.classList.add('wrong') }), selectedIdx === q.answer && score++, setTimeout(() => { currentQuestionIndex++, currentQuestionIndex < selectedQuestions.length ? loadQuestion() : showResult() }, 1e3) } function startTimer() { document.getElementById('timer').innerText = `Time: ${timeLeft}s`, timer = setInterval(() => { timeLeft--, document.getElementById('timer').innerText = `Time: ${timeLeft}s`, timeLeft <= 0 && (clearInterval(timer), selectAnswer(-1)) }, 1e3) } function showResult() { document.getElementById('quiz-screen').classList.add('hidden'), document.getElementById('result-screen').classList.remove('hidden'), document.getElementById('final-score').innerText = `${username}, your score is ${score} / ${window.totalQuestions}`; let grade = ''; const percentage = (score / window.totalQuestions) * 100; percentage >= 80 ? grade = 'Grade: A' : percentage >= 60 ? grade = 'Grade: B' : percentage >= 40 ? grade = 'Grade: C' : grade = 'Grade: Fail', document.getElementById('grade').innerText = grade, document.getElementById('progress').style.width = '100%'; }
+  </script>
+</body>
+
+</html>
